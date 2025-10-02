@@ -1,0 +1,63 @@
+[package]
+name = "leptos-panic"
+version = "0.1.0-wip"
+edition = "2024"
+
+[features]
+server = [
+	"leptos/ssr",
+	"leptos_meta/ssr",
+	"leptos_router/ssr",
+	"dep:axum",
+	"dep:axum-extra",
+	"dep:tokio",
+	"dep:leptos_axum",
+]
+wasm = [
+	"leptos/hydrate",
+	"dep:console_error_panic_hook",
+]
+# default features for lsp, not sure if this is the best approach
+default = ["server", "wasm"]
+
+[package.metadata.leptos]
+output-name = "leptos-panic"
+site-root = "target/site"
+site-pkg-dir = "static"
+site-addr = "127.0.0.1:3000"
+reload-port = 3001
+env = "DEV"
+bin-features = ["server"]
+bin-default-features = false
+lib-features = ["wasm"]
+lib-default-features = false
+lib-profile-release = "wasm-release"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = 'z'
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[dependencies]
+axum = { version = "0.8", features = ["macros"], optional = true }
+axum-extra = { version = "0.10", features = ["cookie", "cookie-private", "typed-header"], optional = true }
+tokio = { version = "1.47", features = ["macros", "rt-multi-thread"], optional = true }
+leptos = "0.8"
+leptos_router = "0.8"
+leptos_meta = "0.8"
+leptos_axum = { version = "0.8", optional = true }
+reactive_stores = "0.2"
+wasm-bindgen = {version = "=0.2.100" }
+wasm-bindgen-futures = "0.4"
+console_error_panic_hook = { version = "0.1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+gloo-net = "0.6"
+web-sys = "0.3"
+stylance = "0.7.1"
