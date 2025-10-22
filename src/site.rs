@@ -29,24 +29,18 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 
 #[component]
 pub fn Root() -> impl IntoView {
-	let resource = Resource::new(
-		|| (),
-		move |()| std::future::ready(())
-	);
-	
 	view! {
 		<Router>
 			<Routes fallback=|| ()>
 				<Route path=path!("/") view=move || view! {
 					<h1>"Root"</h1>
-					<Suspense>
-						{Suspend::new(async move { match resource.await {
-							() => view! {
-								<h1>"Suspense1"</h1>
-								<Login />
-							},
-						}})}
-					</Suspense>
+					<Await
+						future=std::future::ready("Suspense1".to_owned())
+						let:text
+					>
+						<h1>{text.clone()}</h1>
+						<Component />
+					</Await>
 				} />
 			</Routes>
 		</Router>
@@ -54,26 +48,16 @@ pub fn Root() -> impl IntoView {
 }
 
 #[component]
-pub fn Login() -> impl IntoView {
-	let foo = Resource::new(
-		|| (),
-		move |()| std::future::ready(<Foo>::default())
-	);
-	
+pub fn Component() -> impl IntoView {
 	let on_input = |_| ();
 	
 	view! {
-		<Suspense>{Suspend::new(async move {
-			let foo = Store::new(foo.await);
-			let a = foo.a();
-			let b = foo.b();
-			view! {
-				<h1>"Suspense2"</h1>
-				<input on:input=on_input />
-				<p>{a}</p>
-				<input on:input=on_input />
-				<p>{b}</p>
-			}
-		})}</Suspense>
+		<Await
+			future=std::future::ready("Suspense2".to_owned())
+			let:text
+		>
+			<h1>{text.clone()}</h1>
+			<input on:input=on_input />
+		</Await>
 	}
 }
